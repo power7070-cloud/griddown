@@ -7,7 +7,7 @@ for(const k in PRESETS){const o=document.createElement("option");o.textContent=k
 $("preset").onchange=e=>{const p=PRESETS[e.target.value];if(p[0]){$("wh").value=p[0];$("out").value=p[1]}calc()};
 ["wh","out","solar","psh"].forEach(i=>$(i).oninput=calc);
 function calc(){let peak=0,daily=0;box.querySelectorAll(".row").forEach(r=>{if(!r.querySelector("input").checked)return;const w=+r.querySelector(".w").value,h=+r.querySelector(".h").value;peak+=w;daily+=w*h});
-const usable=+$("wh").value*0.85,solar=+$("solar").value*+$("psh").value*0.75,days=usable/daily,net=daily-solar;
-let s=`<div>Daily use: <b>${Math.round(daily)} Wh</b> · Peak if all on at once: <b>${peak} W</b></div><div class=big>${days.toFixed(1)} days on battery alone</div><div>Solar adds ~${Math.round(solar)} Wh/day → `+(net<=0?`<b>indefinite runtime</b> on sunny days 🌞`:`<b>${(usable/net).toFixed(1)} days</b> with solar`)+`</div>`;
+const usable=+$("wh").value*0.85,solar=+$("solar").value*+$("psh").value*0.75,days=daily>0?usable/daily:Infinity,net=daily-solar;
+let s=`<div>Daily use: <b>${Math.round(daily)} Wh</b> · Peak if all on at once: <b>${peak} W</b></div><div class=big>${isFinite(days)?days.toFixed(1)+" days":"—"} on battery alone</div><div>Solar adds ~${Math.round(solar)} Wh/day → `+(net<=0?`<b>indefinite runtime</b> on sunny days 🌞`:`<b>${(usable/net).toFixed(1)} days</b> with solar`)+`</div>`;
 if(peak>+$("out").value)s+=`<p class=warn>⚠ Peak load ${peak}W exceeds output ${$("out").value}W — stagger big loads.</p>`;
 $("result").innerHTML=s}calc();
